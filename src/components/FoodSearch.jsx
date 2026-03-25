@@ -1,51 +1,48 @@
 /**
- * @description Food search component for browsing and filtering food database
- * @param {Object} props - Component props
- * @param {function} props.t - Translation function
- * @param {string} props.lang - Current language code
- * @param {boolean} props.darkMode - Whether dark mode is active
- * @returns {JSX.Element} Food search interface with category filters and food list
- * @example
- * <FoodSearch t={t} lang="zh" darkMode={false} />
+ * @fileoverview Food search and filtering component
+ * @description Searchable and filterable list of supermarket food items with calorie and price information from Wellcome and ParknShop Hong Kong
+ * @author Calorie Helper Team
+ * @since 2024
  */
+
 import { useState, useMemo } from 'react';
 import styled from 'styled-components';
 import { foodDatabase } from '../data/foodDatabase';
 import { getCategoryName } from '../utils/categoriesMap';
 
 /**
- * @description Main search container
+ * @description Main container
  */
-const SearchContainer = styled.div`
-  background-color: ${props => props.$dark ? '#1e293b' : 'white'};
-  border-radius: 0.75rem;
+const Container = styled.div`
+  background: ${props => props.theme.colors.white};
+  border-radius: ${props => props.theme.radius.xl};
   padding: 1.25rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 `;
 
 /**
- * @description Search input field
+ * @description Search input
  */
 const SearchInput = styled.input`
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid ${props => props.$dark ? '#334155' : '#e2e8f0'};
-  border-radius: 0.5rem;
-  background-color: ${props => props.$dark ? '#1e293b' : 'white'};
-  transition: border-color 0.2s;
-  color: ${props => props.$dark ? '#e2e8f0' : '#334155'};
+  border: 2px solid ${props => props.theme.colors.slate200};
+  border-radius: ${props => props.theme.radius.md};
+  background: ${props => props.theme.colors.white};
+  font-size: 1rem;
   margin-bottom: 1rem;
+  transition: border-color 0.2s;
 
   &:focus {
-    border-color: #10b981;
     outline: none;
+    border-color: ${props => props.theme.colors.primary};
   }
 `;
 
 /**
- * @description Category button group container
+ * @description Category filter buttons container
  */
-const CategoryGroup = styled.div`
+const CategoryContainer = styled.div`
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
@@ -53,34 +50,33 @@ const CategoryGroup = styled.div`
 `;
 
 /**
- * @description Individual category filter button
- * @param {boolean} $active - Whether this category is selected
- * @param {boolean} $dark - Whether dark mode is active
+ * @description Category filter button
  */
 const CategoryButton = styled.button`
   padding: 0.5rem 1rem;
-  border-radius: 9999px;
+  border-radius: ${props => props.theme.radius.full};
   font-size: 0.875rem;
   font-weight: 500;
   border: none;
   cursor: pointer;
   transition: background-color 0.2s;
-
-  ${props => props.$active ? `
-    background-color: #10b981;
-    color: white;
-  ` : `
-    background-color: ${props.$dark ? '#334155' : '#f1f5f9'};
-    color: ${props.$dark ? '#e2e8f0' : '#334155'};
-
-    &:hover {
-      background-color: rgba(16, 185, 129, 0.2);
-    }
-  `}
+  
+  background-color: ${props => props.$active 
+    ? props.theme.colors.primary 
+    : props.theme.colors.slate100};
+  color: ${props => props.$active 
+    ? props.theme.colors.white 
+    : props.theme.colors.slate800};
+  
+  &:hover {
+    background-color: ${props => props.$active 
+      ? props.theme.colors.primary 
+      : props.theme.colors.primary}20;
+  }
 `;
 
 /**
- * @description Food items list container
+ * @description Food items list
  */
 const FoodList = styled.div`
   display: flex;
@@ -89,20 +85,11 @@ const FoodList = styled.div`
 `;
 
 /**
- * @description Empty state message
- */
-const EmptyMessage = styled.p`
-  text-align: center;
-  color: ${props => props.$dark ? '#64748b' : '#94a3b8'};
-  padding: 2rem 0;
-`;
-
-/**
  * @description Individual food card
  */
 const FoodCard = styled.div`
-  background-color: ${props => props.$dark ? 'rgba(30, 41, 59, 0.5)' : '#f8fafc'};
-  border-radius: 0.5rem;
+  background: ${props => props.theme.colors.slate50};
+  border-radius: ${props => props.theme.radius.md};
   padding: 1rem;
   display: flex;
   justify-content: space-between;
@@ -117,57 +104,55 @@ const FoodInfo = styled.div`
 `;
 
 /**
- * @description Food name with source badge
+ * @description Food name
  */
 const FoodName = styled.div`
   font-weight: 600;
   font-size: 1.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 `;
 
 /**
- * @description Source badge component
- * @param {string} $source - Food source ('惠康' or other)
- * @param {boolean} $dark - Whether dark mode is active
+ * @description Source badge
  */
 const SourceBadge = styled.span`
   display: inline-block;
   padding: 0.125rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: ${props => props.theme.radius.sm};
   font-size: 0.75rem;
   font-weight: 500;
-  margin-right: 0.5rem;
-
-  ${props => props.$source === '惠康' ? `
-    background-color: ${props.$dark ? 'rgba(30, 58, 138, 0.3)' : '#dbeafe'};
-    color: ${props.$dark ? '#93c5fd' : '#1d4ed8'};
-  ` : `
-    background-color: ${props.$dark ? 'rgba(88, 28, 135, 0.3)' : '#f3e8ff'};
-    color: ${props.$dark ? '#d8b4fe' : '#7c3aed'};
-  `}
+  background: ${props => props.$source === '惠康' 
+    ? props.theme.colors.blue100 
+    : props.theme.colors.purple100};
+  color: ${props => props.$source === '惠康' 
+    ? props.theme.colors.blue700 
+    : props.theme.colors.purple700};
 `;
 
 /**
- * @description Food metadata (weight, category)
+ * @description Food meta info
  */
 const FoodMeta = styled.div`
   font-size: 0.875rem;
-  color: ${props => props.$dark ? '#94a3b8' : '#64748b'};
+  color: ${props => props.theme.colors.slate500};
 `;
 
 /**
- * @description Food actions section
+ * @description Food values section
  */
-const FoodActions = styled.div`
+const FoodValues = styled.div`
   display: flex;
   align-items: center;
   gap: 0.75rem;
 `;
 
 /**
- * @description Price display
+ * @description Price text
  */
-const Price = styled.div`
-  color: #ef4444;
+const PriceText = styled.div`
+  color: ${props => props.theme.colors.red500};
   font-weight: 600;
 `;
 
@@ -175,35 +160,53 @@ const Price = styled.div`
  * @description Calorie badge
  */
 const CalorieBadge = styled.div`
-  background-color: #10b981;
-  color: white;
+  background: ${props => props.theme.colors.primary};
+  color: ${props => props.theme.colors.white};
   padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
+  border-radius: ${props => props.theme.radius.full};
   font-weight: 600;
 `;
 
 /**
- * @description Food search component
- * @param {Object} props - Component props
- * @returns {JSX.Element} Rendered food search
+ * @description Empty state message
  */
-function FoodSearch({ t, lang, darkMode }) {
+const EmptyMessage = styled.p`
+  text-align: center;
+  color: ${props => props.theme.colors.slate400};
+  padding: 2rem 0;
+`;
+
+/**
+ * @description Food search component with category filtering and text search
+ * @param {Object} props - Component props
+ * @param {function(string): string} props.t - Translator function for i18n strings
+ * @param {'zh'|'en'} props.lang - Current language code
+ * @returns {JSX.Element} Search input, category filter buttons, and scrollable food item list
+ * @example
+ * <FoodSearch
+ *   t={(key) => i18n.zh.search[key]}
+ *   lang="zh"
+ * />
+ */
+function FoodSearch({ t, lang }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(lang === 'zh' ? '全部' : 'All');
 
   /**
-   * @description Get localized food name
-   * @param {Object} food - Food object
-   * @returns {string} Localized food name
+   * @description Returns localized food name based on current language
    */
   const getFoodName = (food) => lang === 'zh' ? food.name : (food.nameEn || food.name);
 
+  /**
+   * Category display labels based on language
+   * @type {string[]}
+   */
   const displayCategories = lang === 'zh' 
     ? ["全部", "肉類", "魚類", "海鮮", "蔬菜", "水果", "主食", "蛋類", "豆類", "奶類", "芝士"]
     : ["All", "Meat", "Fish", "Seafood", "Vegetables", "Fruit", "Grains", "Eggs", "Beans", "Dairy", "Cheese"];
 
   /**
-   * @description Filtered foods based on search query and category
+   * @description Memoized filtered food list based on category and search query
    */
   const filteredFoods = useMemo(() => {
     let foods = foodDatabase;
@@ -227,8 +230,7 @@ function FoodSearch({ t, lang, darkMode }) {
   }, [searchQuery, selectedCategory, lang]);
 
   /**
-   * @description Handle category button click
-   * @param {string} cat - Category to select
+   * @description Handles category button click
    */
   const handleCategoryClick = (cat) => {
     setSelectedCategory(cat);
@@ -238,58 +240,50 @@ function FoodSearch({ t, lang, darkMode }) {
   };
 
   return (
-    <SearchContainer $dark={darkMode} id="search">
+    <Container id="search">
       <SearchInput 
         type="text" 
-        placeholder={t('placeholder')}
+        placeholder={t('search.placeholder')}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        $dark={darkMode}
       />
       
-      <CategoryGroup>
-        {displayCategories.map((cat) => {
-          return (
-            <CategoryButton
-              key={cat}
-              $active={selectedCategory === cat}
-              $dark={darkMode}
-              onClick={() => handleCategoryClick(cat)}
-            >
-              {cat}
-            </CategoryButton>
-          );
-        })}
-      </CategoryGroup>
+      <CategoryContainer>
+        {displayCategories.map((cat) => (
+          <CategoryButton
+            key={cat}
+            $active={selectedCategory === cat}
+            onClick={() => handleCategoryClick(cat)}
+          >
+            {cat}
+          </CategoryButton>
+        ))}
+      </CategoryContainer>
       
       <FoodList>
         {filteredFoods.length === 0 ? (
-          <EmptyMessage $dark={darkMode}>{t('notFound') || 'No results found...'}</EmptyMessage>
+          <EmptyMessage>{t('notFound') || 'No results found...'}</EmptyMessage>
         ) : (
           filteredFoods.map((food, idx) => (
-            <FoodCard key={idx} $dark={darkMode}>
+            <FoodCard key={idx}>
               <FoodInfo>
                 <FoodName>
-                  <SourceBadge $source={food.source} $dark={darkMode}>
-                    {food.source}
-                  </SourceBadge>
+                  <SourceBadge $source={food.source}>{food.source}</SourceBadge>
                   {getFoodName(food)}
                 </FoodName>
-                <FoodMeta $dark={darkMode}>
+                <FoodMeta>
                   {food.weight} | {getCategoryName(food.category, lang)}
                 </FoodMeta>
               </FoodInfo>
-              <FoodActions>
-                <Price>HK${food.price}</Price>
-                <CalorieBadge>
-                  {food.calories} cal
-                </CalorieBadge>
-              </FoodActions>
+              <FoodValues>
+                <PriceText>HK${food.price}</PriceText>
+                <CalorieBadge>{food.calories} cal</CalorieBadge>
+              </FoodValues>
             </FoodCard>
           ))
         )}
       </FoodList>
-    </SearchContainer>
+    </Container>
   );
 }
 

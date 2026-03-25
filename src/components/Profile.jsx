@@ -1,74 +1,61 @@
 /**
- * @description Profile component for inputting user data and calculating BMR, TDEE, and BMI
- * @param {Object} props - Component props
- * @param {function} props.t - Translation function
- * @param {Object} props.userStats - User statistics object
- * @param {function} props.setUserStats - Function to update user stats
- * @param {string} props.lang - Current language code
- * @param {boolean} props.darkMode - Whether dark mode is active
- * @returns {JSX.Element} Profile form with input fields and calculated results
- * @example
- * <Profile t={t} userStats={userStats} setUserStats={setUserStats} lang="zh" darkMode={false} />
+ * @fileoverview User profile and BMR/TDEE calculator component
+ * @description Form for entering personal physical data (age, height, weight, gender, activity level) and calculating BMR, TDEE, and target calories with personalized suggestions
+ * @author Calorie Helper Team
+ * @since 2024
  */
+
 import { useState } from 'react';
 import styled from 'styled-components';
 import { useBMR, calcTDEE, calcTargetCalories } from '../hooks/useBMR';
 
 /**
- * @description Main profile container
+ * @description Main container with left border accent
  */
-const ProfileContainer = styled.div`
-  background-color: ${props => props.$dark ? '#1e293b' : 'white'};
-  border-radius: 0.75rem;
+const Container = styled.div`
+  background: ${props => props.theme.colors.white};
+  border-radius: ${props => props.theme.radius.xl};
   padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-left: 4px solid #10b981;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  border-left: 4px solid ${props => props.theme.colors.primary};
   margin-bottom: 1.25rem;
 `;
 
 /**
- * @description Section title
+ * @description Page title
  */
-const SectionTitle = styled.h2`
+const Title = styled.h2`
   font-size: 1.25rem;
   font-weight: 600;
-  margin-bottom: 1rem;
-  color: ${props => props.$dark ? '#e2e8f0' : '#334155'};
+  margin: 0 0 0.5rem 0;
 `;
 
 /**
- * @description Section description
+ * @description Page description
  */
-const SectionDesc = styled.p`
-  color: ${props => props.$dark ? '#94a3b8' : '#64748b'};
-  margin-bottom: 1.25rem;
+const Description = styled.p`
+  color: ${props => props.theme.colors.slate500};
+  margin: 0 0 1.25rem 0;
 `;
 
 /**
- * @description Grid container for form inputs
- * @param {string} cols - Grid columns template
+ * @description Grid for form inputs
  */
-const InputGrid = styled.div`
+const FormGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: 1fr;
   gap: 1rem;
   margin-bottom: 1rem;
-
+  
   @media (min-width: 768px) {
-    grid-template-columns: ${props => {
-      if (props.$cols === 'repeat(3, 1fr)') return 'repeat(3, 1fr)';
-      if (props.$cols === 'repeat(2, 1fr)') return 'repeat(2, 1fr)';
-      return 'repeat(1, 1fr)';
-    }};
+    grid-template-columns: repeat(3, 1fr);
   }
 `;
 
 /**
- * @description Form input wrapper
+ * @description Form group container
  */
-const InputGroup = styled.div`
-  margin-bottom: ${props => props.$mb || '0'};
-`;
+const FormGroup = styled.div``;
 
 /**
  * @description Label text
@@ -77,42 +64,42 @@ const Label = styled.label`
   display: block;
   font-weight: 500;
   margin-bottom: 0.5rem;
-  color: ${props => props.$dark ? '#e2e8f0' : '#334155'};
 `;
 
 /**
- * @description Text input field
+ * @description Text input
  */
 const Input = styled.input`
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid ${props => props.$dark ? '#334155' : '#e2e8f0'};
-  border-radius: 0.5rem;
-  background-color: ${props => props.$dark ? '#1e293b' : 'white'};
+  border: 2px solid ${props => props.theme.colors.slate200};
+  border-radius: ${props => props.theme.radius.md};
+  background: ${props => props.theme.colors.white};
+  font-size: 1rem;
   transition: border-color 0.2s;
-  color: ${props => props.$dark ? '#e2e8f0' : '#334155'};
 
   &:focus {
-    border-color: #10b981;
     outline: none;
+    border-color: ${props => props.theme.colors.primary};
   }
 `;
 
 /**
- * @description Select dropdown field
+ * @description Select dropdown
  */
 const Select = styled.select`
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid ${props => props.$dark ? '#334155' : '#e2e8f0'};
-  border-radius: 0.5rem;
-  background-color: ${props => props.$dark ? '#1e293b' : 'white'};
+  border: 2px solid ${props => props.theme.colors.slate200};
+  border-radius: ${props => props.theme.radius.md};
+  background: ${props => props.theme.colors.white};
+  font-size: 1rem;
+  cursor: pointer;
   transition: border-color 0.2s;
-  color: ${props => props.$dark ? '#e2e8f0' : '#334155'};
 
   &:focus {
-    border-color: #10b981;
     outline: none;
+    border-color: ${props => props.theme.colors.primary};
   }
 `;
 
@@ -120,43 +107,50 @@ const Select = styled.select`
  * @description Primary action button
  */
 const PrimaryButton = styled.button`
-  background-color: #10b981;
-  color: white;
-  font-weight: 600;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
   width: 100%;
-  transition: background-color 0.2s;
+  padding: 0.75rem 1.5rem;
+  background: ${props => props.theme.colors.primary};
+  color: ${props => props.theme.colors.white};
+  font-weight: 600;
   border: none;
+  border-radius: ${props => props.theme.radius.md};
   cursor: pointer;
+  transition: background-color 0.2s;
 
   &:hover {
-    background-color: #059669;
+    background: ${props => props.theme.colors.primaryDark};
   }
 `;
 
 /**
- * @description BMI result card with gradient
+ * @description Results container
  */
-const BMICard = styled.div`
-  background: linear-gradient(to right, #10b981, #059669);
-  color: white;
-  border-radius: 0.75rem;
+const ResultsContainer = styled.div`
+  margin-top: 1.5rem;
+`;
+
+/**
+ * @description BMI display box with gradient
+ */
+const BMIBox = styled.div`
+  background: linear-gradient(to right, ${props => props.theme.colors.primary}, ${props => props.theme.colors.emerald600});
+  color: ${props => props.theme.colors.white};
+  border-radius: ${props => props.theme.radius.xl};
   padding: 1.25rem;
   text-align: center;
   margin-bottom: 1.25rem;
 `;
 
 /**
- * @description BMI value display
+ * @description BMI value
  */
 const BMIValue = styled.div`
-  font-size: 2.25rem;
+  font-size: 2.5rem;
   font-weight: 700;
 `;
 
 /**
- * @description BMI category label
+ * @description BMI category
  */
 const BMICategory = styled.div`
   font-size: 1.125rem;
@@ -164,7 +158,7 @@ const BMICategory = styled.div`
 `;
 
 /**
- * @description Stats grid container
+ * @description Stats grid
  */
 const StatsGrid = styled.div`
   display: grid;
@@ -177,8 +171,8 @@ const StatsGrid = styled.div`
  * @description Individual stat card
  */
 const StatCard = styled.div`
-  background-color: ${props => props.$dark ? 'rgba(51, 65, 85, 0.5)' : '#f1f5f9'};
-  border-radius: 0.5rem;
+  background: ${props => props.theme.colors.slate100};
+  border-radius: ${props => props.theme.radius.lg};
   padding: 1rem;
   text-align: center;
 `;
@@ -189,7 +183,7 @@ const StatCard = styled.div`
 const StatValue = styled.div`
   font-size: 1.5rem;
   font-weight: 700;
-  color: #10b981;
+  color: ${props => props.theme.colors.primary};
 `;
 
 /**
@@ -197,17 +191,17 @@ const StatValue = styled.div`
  */
 const StatLabel = styled.div`
   font-size: 0.875rem;
-  color: ${props => props.$dark ? '#94a3b8' : '#64748b'};
+  color: ${props => props.theme.colors.slate500};
 `;
 
 /**
- * @description Tips container with emerald background
+ * @description Tips container
  */
-const TipsBox = styled.div`
-  background-color: ${props => props.$dark ? 'rgba(6, 78, 59, 0.2)' : '#ecfdf5'};
-  border-left: 4px solid #10b981;
+const TipsContainer = styled.div`
+  background: ${props => props.theme.colors.emerald50};
+  border-left: 4px solid ${props => props.theme.colors.primary};
   padding: 1rem;
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 ${props => props.theme.radius.md} ${props => props.theme.radius.md} 0;
 `;
 
 /**
@@ -215,30 +209,41 @@ const TipsBox = styled.div`
  */
 const TipsTitle = styled.h3`
   font-weight: 600;
-  color: #059669;
-  margin-bottom: 0.5rem;
+  color: ${props => props.theme.colors.emerald600};
+  margin: 0 0 0.5rem 0;
 `;
 
 /**
  * @description Tips list
  */
 const TipsList = styled.ul`
-  list-style-type: disc;
-  list-style-position: inside;
+  margin: 0;
+  padding-left: 1.25rem;
   font-size: 0.875rem;
-  color: ${props => props.$dark ? '#e2e8f0' : '#334155'};
-
+  list-style: disc;
+  
   li {
     margin-bottom: 0.25rem;
   }
 `;
 
 /**
- * @description Profile component for user data input
+ * @description Profile page component for calculating BMR and TDEE
  * @param {Object} props - Component props
- * @returns {JSX.Element} Rendered profile form
+ * @param {function(string): string} props.t - Translator function for i18n strings
+ * @param {{ bmr: number, tdee: number, target: number, bmi: number, goal: string }} props.userStats - User's calculated statistics from localStorage
+ * @param {function(Object): void} props.setUserStats - Callback to update user statistics
+ * @param {'zh'|'en'} props.lang - Current language code
+ * @returns {JSX.Element} Profile form with inputs for physical data and calculated results display
+ * @example
+ * <Profile
+ *   t={(key) => i18n.zh.profile[key]}
+ *   userStats={{ bmr: 1661, tdee: 2575, target: 2075, bmi: 24.2, goal: 'maintain' }}
+ *   setUserStats={setUserStats}
+ *   lang="zh"
+ * />
  */
-function Profile({ t, userStats, setUserStats, lang, darkMode }) {
+function Profile({ t, userStats, setUserStats, lang }) {
   const [age, setAge] = useState(25);
   const [height, setHeight] = useState(170);
   const [weight, setWeight] = useState(70);
@@ -247,7 +252,7 @@ function Profile({ t, userStats, setUserStats, lang, darkMode }) {
   const [showResults, setShowResults] = useState(false);
 
   /**
-   * @description Calculate BMR, TDEE, and BMI based on user inputs
+   * @description Calculates BMR, TDEE, BMI and target calories based on form inputs
    */
   const calculateStats = () => {
     const { bmr, bmi } = useBMR(weight, height, age, gender);
@@ -259,9 +264,9 @@ function Profile({ t, userStats, setUserStats, lang, darkMode }) {
   };
 
   /**
-   * @description Get BMI category based on value
-   * @param {number} bmi - BMI value
-   * @returns {Object} Category object with zh and en labels
+   * @description Returns BMI category object with Chinese and English labels
+   * @param {number} bmi - Body Mass Index value
+   * @returns {{ zh: string, en: string }} BMI category in both languages
    */
   const getBMICategory = (bmi) => {
     if (bmi < 18.5) return { zh: "體重過輕", en: "Underweight" };
@@ -270,6 +275,10 @@ function Profile({ t, userStats, setUserStats, lang, darkMode }) {
     return { zh: "過重", en: "Obese" };
   };
 
+  /**
+   * Activity level options based on current language
+   * @type {Array<{value: string, label: string}>}
+   */
   const activityOptions = lang === 'zh' 
     ? [
         { value: "1.2", label: "很少運動 (坐為主)" },
@@ -284,115 +293,112 @@ function Profile({ t, userStats, setUserStats, lang, darkMode }) {
         { value: "1.725", label: "Active (6-7 days/week)" },
       ];
 
+  /**
+   * Personalized tips displayed after calculation
+   * @type {string[]}
+   */
   const tips = showResults ? [
     `${lang === 'zh' ? "每日攝取 " : "Daily intake "}${userStats.target}${lang === 'zh' ? " 卡路里，每週約減 0.5kg" : " calories, lose ~0.5kg/week"}`,
     `${lang === 'zh' ? "你既基礎代謝率 (BMR) 係 " : "Your BMR is "}${Math.round(userStats.bmr)}${lang === 'zh' ? " 卡路里" : " calories"}`,
   ] : [];
 
   return (
-    <ProfileContainer $dark={darkMode} id="profile">
-      <SectionTitle $dark={darkMode}>{t('title')}</SectionTitle>
-      <SectionDesc $dark={darkMode}>{t('desc')}</SectionDesc>
+    <Container id="profile">
+      <Title>{t('profile.title')}</Title>
+      <Description>{t('profile.desc')}</Description>
       
-      <InputGrid $cols="repeat(3, 1fr)">
-        <InputGroup $mb="1rem">
-          <Label $dark={darkMode}>{t('age')}</Label>
+      <FormGrid>
+        <FormGroup>
+          <Label>{t('profile.age')}</Label>
           <Input 
             type="number" 
             value={age} 
             onChange={(e) => setAge(parseInt(e.target.value))}
             min="15" 
-            max="100"
-            $dark={darkMode}
+            max="100" 
           />
-        </InputGroup>
-        <InputGroup $mb="1rem">
-          <Label $dark={darkMode}>{t('height')}</Label>
+        </FormGroup>
+        <FormGroup>
+          <Label>{t('profile.height')}</Label>
           <Input 
             type="number" 
             value={height} 
             onChange={(e) => setHeight(parseInt(e.target.value))}
             min="100" 
-            max="250"
-            $dark={darkMode}
+            max="250" 
           />
-        </InputGroup>
-        <InputGroup $mb="1rem">
-          <Label $dark={darkMode}>{t('weight')}</Label>
+        </FormGroup>
+        <FormGroup>
+          <Label>{t('profile.weight')}</Label>
           <Input 
             type="number" 
             value={weight} 
             onChange={(e) => setWeight(parseFloat(e.target.value))}
             min="30" 
-            max="300"
-            $dark={darkMode}
+            max="300" 
           />
-        </InputGroup>
-      </InputGrid>
+        </FormGroup>
+      </FormGrid>
       
-      <InputGrid $cols="repeat(2, 1fr)">
-        <InputGroup $mb="1.25rem">
-          <Label $dark={darkMode}>{t('gender')}</Label>
+      <FormGrid>
+        <FormGroup>
+          <Label>{t('profile.gender')}</Label>
           <Select 
             value={gender} 
             onChange={(e) => setGender(e.target.value)}
-            $dark={darkMode}
           >
-            <option value="male">{t('male')}</option>
-            <option value="female">{t('female')}</option>
+            <option value="male">{t('profile.male')}</option>
+            <option value="female">{t('profile.female')}</option>
           </Select>
-        </InputGroup>
-        <InputGroup $mb="1.25rem">
-          <Label $dark={darkMode}>{t('activity')}</Label>
+        </FormGroup>
+        <FormGroup style={{ gridColumn: 'span 2' }}>
+          <Label>{t('profile.activity')}</Label>
           <Select 
             value={activity} 
             onChange={(e) => setActivity(e.target.value)}
-            $dark={darkMode}
           >
             {activityOptions.map(opt => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
             ))}
           </Select>
-        </InputGroup>
-      </InputGrid>
+        </FormGroup>
+      </FormGrid>
       
       <PrimaryButton onClick={calculateStats}>
-        {t('calcBtn')}
+        {t('profile.calcBtn')}
       </PrimaryButton>
       
       {showResults && (
-        <div style={{ marginTop: '1.5rem' }}>
-          <BMICard>
+        <ResultsContainer>
+          <BMIBox>
             <BMIValue>{userStats.bmi}</BMIValue>
-            <BMICategory>
-              {getBMICategory(userStats.bmi)[lang]}
-            </BMICategory>
-          </BMICard>
+            <BMICategory>{getBMICategory(userStats.bmi)[lang]}</BMICategory>
+          </BMIBox>
           
           <StatsGrid>
-            <StatCard $dark={darkMode}>
+            <StatCard>
               <StatValue>{userStats.bmr}</StatValue>
-              <StatLabel $dark={darkMode}>{t('bmr')}</StatLabel>
+              <StatLabel>{t('profile.bmr')}</StatLabel>
             </StatCard>
-            <StatCard $dark={darkMode}>
+            <StatCard>
               <StatValue>{userStats.tdee}</StatValue>
-              <StatLabel $dark={darkMode}>{t('tdee')}</StatLabel>
+              <StatLabel>{t('profile.tdee')}</StatLabel>
             </StatCard>
-            <StatCard $dark={darkMode}>
+            <StatCard>
               <StatValue>{userStats.target}</StatValue>
-              <StatLabel $dark={darkMode}>{t('target')}</StatLabel>
+              <StatLabel>{t('profile.target')}</StatLabel>
             </StatCard>
           </StatsGrid>
           
-          <TipsBox $dark={darkMode}>
-            <TipsTitle>{t('tipsTitle')}</TipsTitle>
-            <TipsList $dark={darkMode}>
+          <TipsContainer>
+            <TipsTitle>{t('profile.tipsTitle')}</TipsTitle>
+            <TipsList>
               {tips.map((tip, idx) => <li key={idx}>{tip}</li>)}
             </TipsList>
-          </TipsBox>
-        </div>
+          </TipsContainer>
+        </ResultsContainer>
       )}
-    </ProfileContainer>
+    </Container>
   );
 }
 

@@ -1,107 +1,105 @@
 /**
- * @description Home page component displaying hero section, features, and how-to guide
- * @param {Object} props - Component props
- * @param {function} props.t - Translation function
- * @param {boolean} props.darkMode - Whether dark mode is active
- * @returns {JSX.Element} Home page with hero, image, features, and info sections
- * @example
- * <Home t={t} darkMode={false} />
+ * @fileoverview Home/Landing page component
+ * @description Static landing page showcasing the app's purpose, features, usage steps, and source information with GitHub link
+ * @author Calorie Helper Team
+ * @since 2024
  */
+
 import styled from 'styled-components';
 
 /**
- * @description Main container for home page content
+ * @description Main container for home page
  */
 const HomeContainer = styled.div`
-  background-color: ${props => props.$dark ? '#0f172a' : 'white'};
-  border-radius: 1.5rem;
+  background: ${props => props.theme.colors.white};
+  border-radius: ${props => props.theme.radius['3xl']};
   overflow: hidden;
 `;
 
 /**
  * @description Hero section with gradient background
  */
-const HeroSection = styled.div`
-  position: relative;
-  background: ${props => props.$dark 
-    ? 'linear-gradient(to bottom, #1e293b, #0f172a)' 
-    : 'linear-gradient(to bottom, #f8fafc, white)'};
+const HeroSection = styled.section`
+  background: linear-gradient(to bottom, ${props => props.theme.colors.slate50}, ${props => props.theme.colors.white});
   padding: 6rem 2rem;
   text-align: center;
-`;
-
-/**
- * @description Hero title text
- */
-const HeroTitle = styled.h1`
-  font-size: 3.75rem;
-  font-weight: 700;
-  color: ${props => props.$dark ? 'white' : '#0f172a'};
-  margin-bottom: 1rem;
-  letter-spacing: -0.025em;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
-
+  
   @media (min-width: 768px) {
-    font-size: 6rem;
+    padding: 6rem 2rem;
   }
 `;
 
 /**
- * @description Hero subtitle text
+ * @description Hero title
+ */
+const HeroTitle = styled.h1`
+  font-size: 3rem;
+  font-weight: 700;
+  color: ${props => props.theme.colors.slate900};
+  margin: 0 0 1rem 0;
+  letter-spacing: -0.025em;
+  
+  @media (min-width: 768px) {
+    font-size: 4.5rem;
+  }
+`;
+
+/**
+ * @description Hero subtitle
  */
 const HeroSubtitle = styled.p`
   font-size: 1.25rem;
-  color: ${props => props.$dark ? '#94a3b8' : '#64748b'};
+  color: ${props => props.theme.colors.slate500};
   max-width: 42rem;
   margin: 0 auto;
-  line-height: 1.625;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
-
+  line-height: 1.5;
+  
   @media (min-width: 768px) {
     font-size: 1.5rem;
   }
 `;
 
 /**
- * @description Image section container
+ * @description Image showcase section
  */
-const ImageSection = styled.div`
-  position: relative;
+const ImageSection = styled.section`
   padding: 4rem 2rem;
-  background: ${props => props.$dark 
-    ? 'linear-gradient(to top, #1e293b, #0f172a)' 
-    : 'linear-gradient(to top, #f1f5f9, white)'};
+  background: linear-gradient(to top, ${props => props.theme.colors.slate100}, ${props => props.theme.colors.white});
 `;
 
 /**
- * @description Image container wrapper
+ * @description Centered container
  */
-const ImageWrapper = styled.div`
-  max-width: 56rem;
+const SectionContainer = styled.div`
+  max-width: 80rem;
   margin: 0 auto;
 `;
 
 /**
- * @description Rounded image with shadow
+ * @description Image wrapper with rounded corners and shadow
  */
-const HeroImage = styled.div`
-  position: relative;
-  border-radius: 1.5rem;
+const ImageWrapper = styled.div`
+  max-width: 64rem;
+  margin: 0 auto;
+  border-radius: ${props => props.theme.radius['3xl']};
   overflow: hidden;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-
-  img {
-    width: 100%;
-    height: 24rem;
-    object-fit: cover;
-    display: block;
-  }
+  position: relative;
 `;
 
 /**
- * @description Image overlay badges container
+ * @description Hero image
  */
-const ImageBadges = styled.div`
+const HeroImage = styled.img`
+  width: 100%;
+  height: 24rem;
+  object-fit: cover;
+`;
+
+/**
+ * @description Image overlay with food badges
+ */
+const ImageOverlay = styled.div`
   position: absolute;
   bottom: 1.5rem;
   left: 1.5rem;
@@ -110,143 +108,129 @@ const ImageBadges = styled.div`
 `;
 
 /**
- * @description Individual badge on image
+ * @description Food badge
  */
-const ImageBadge = styled.span`
-  background: ${props => props.$dark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)'};
-  backdrop-filter: blur(4px);
+const Badge = styled.span`
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
   padding: 0.5rem 1rem;
-  border-radius: 9999px;
+  border-radius: ${props => props.theme.radius.full};
   font-size: 0.875rem;
   font-weight: 500;
 `;
 
 /**
- * @description General section wrapper
+ * @description Section with white background
  */
-const Section = styled.section`
+const WhiteSection = styled.section`
   padding: 6rem 2rem;
-  background-color: ${props => props.$dark ? '#0f172a' : 'white'};
-`;
-
-/**
- * @description Section with slate background
- */
-const SectionSlate = styled.section`
-  padding: 6rem 2rem;
-  background-color: ${props => props.$dark ? '#1e293b' : '#f8fafc'};
-`;
-
-/**
- * @description Dark section with near-black background
- */
-const SectionDark = styled.section`
-  padding: 6rem 2rem;
-  background-color: #0f172a;
-  color: white;
-`;
-
-/**
- * @description Section content container
- */
-const SectionContent = styled.div`
-  max-width: 56rem;
-  margin: 0 auto;
-  text-align: center;
+  background: ${props => props.theme.colors.white};
 `;
 
 /**
  * @description Section title
  */
 const SectionTitle = styled.h2`
-  font-size: 2.25rem;
+  font-size: 2.5rem;
   font-weight: 700;
-  color: ${props => props.$dark ? 'white' : '#0f172a'};
-  margin-bottom: 1.5rem;
-
+  color: ${props => props.theme.colors.slate900};
+  margin: 0 0 1.5rem 0;
+  text-align: center;
+  
   @media (min-width: 768px) {
     font-size: 3rem;
   }
 `;
 
 /**
- * @description Section description text
+ * @description Section description
  */
 const SectionDesc = styled.p`
   font-size: 1.125rem;
-  color: ${props => props.$dark ? '#94a3b8' : '#64748b'};
-  line-height: 1.625;
+  color: ${props => props.theme.colors.slate600};
   max-width: 48rem;
   margin: 0 auto;
+  line-height: 1.75;
+  text-align: center;
 `;
 
 /**
- * @description Features grid container
+ * @description Features grid
  */
 const FeaturesGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: 1fr;
   gap: 3rem;
-
+  
   @media (min-width: 768px) {
     grid-template-columns: repeat(3, 1fr);
   }
 `;
 
 /**
- * @description Individual feature card
+ * @description Feature card
  */
 const FeatureCard = styled.div`
   text-align: center;
 `;
 
 /**
- * @description Feature icon container
+ * @description Feature icon circle
  */
 const FeatureIcon = styled.div`
   width: 5rem;
   height: 5rem;
-  background-color: rgba(16, 185, 129, 0.1);
-  border-radius: 1rem;
+  background: ${props => props.theme.colors.primary}1a;
+  border-radius: ${props => props.theme.radius.xl};
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto 1.5rem auto;
   font-size: 2.5rem;
 `;
 
 /**
- * @description Feature card title
+ * @description Feature title
  */
 const FeatureTitle = styled.h3`
   font-size: 1.5rem;
   font-weight: 600;
-  color: ${props => props.$dark ? 'white' : '#0f172a'};
-  margin-bottom: 1rem;
+  color: ${props => props.theme.colors.slate900};
+  margin: 0 0 1rem 0;
 `;
 
 /**
- * @description Feature card description
+ * @description Feature description
  */
 const FeatureDesc = styled.p`
-  color: ${props => props.$dark ? '#94a3b8' : '#64748b'};
+  font-size: 1rem;
+  color: ${props => props.theme.colors.slate600};
+  margin: 0;
 `;
 
 /**
- * @description How-to steps grid
+ * @description Slate background section
+ */
+const SlateSection = styled.section`
+  padding: 6rem 2rem;
+  background: ${props => props.theme.colors.slate100};
+`;
+
+/**
+ * @description Steps grid
  */
 const StepsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: 1fr;
   gap: 2rem;
-
+  
   @media (min-width: 768px) {
     grid-template-columns: repeat(3, 1fr);
   }
 `;
 
 /**
- * @description Individual step card
+ * @description Step card
  */
 const StepCard = styled.div`
   text-align: center;
@@ -258,163 +242,167 @@ const StepCard = styled.div`
 const StepNumber = styled.div`
   width: 6rem;
   height: 6rem;
-  background: linear-gradient(to bottom right, #10b981, #059669);
-  border-radius: 9999px;
+  background: linear-gradient(135deg, ${props => props.theme.colors.primary}, ${props => props.theme.colors.emerald600});
+  border-radius: ${props => props.theme.radius.full};
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1.5rem;
-  color: white;
+  margin: 0 auto 1.5rem auto;
+  color: ${props => props.theme.colors.white};
   font-size: 2.5rem;
   font-weight: 700;
 `;
 
 /**
+ * @description Dark footer section
+ */
+const DarkSection = styled.section`
+  padding: 6rem 2rem;
+  background: ${props => props.theme.colors.slate900};
+  color: ${props => props.theme.colors.white};
+  text-align: center;
+`;
+
+/**
  * @description GitHub link button
  */
-const GitHubLink = styled.a`
+const GithubButton = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: white;
-  color: #0f172a;
+  background: ${props => props.theme.colors.white};
+  color: ${props => props.theme.colors.slate900};
   padding: 0.75rem 1.5rem;
-  border-radius: 9999px;
+  border-radius: ${props => props.theme.radius.full};
   font-weight: 500;
-  transition: all 0.2s;
   text-decoration: none;
+  transition: background-color 0.2s;
+  margin-bottom: 3rem;
 
   &:hover {
-    background-color: #e2e8f0;
-  }
-
-  svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    background: ${props => props.theme.colors.slate200};
   }
 `;
 
 /**
- * @description Footer text container
+ * @description Sources text
  */
-const FooterText = styled.div`
+const SourcesText = styled.div`
   font-size: 0.875rem;
-  color: #64748b;
+  color: ${props => props.theme.colors.slate500};
 
   p {
-    margin-bottom: 0.5rem;
+    margin: 0 0 0.5rem 0;
   }
 `;
 
 /**
- * @description Home page component
- * @param {Object} props - Component props
- * @returns {JSX.Element} Rendered home page
+ * @description GitHub icon SVG
  */
-function Home({ t, darkMode }) {
+const GithubIcon = () => (
+  <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+  </svg>
+);
+
+/**
+ * @description Home page component displaying app hero section, features overview, usage instructions, and source credits
+ * @param {Object} props - Component props
+ * @param {function(string): string} props.t - Translator function for i18n strings
+ * @returns {JSX.Element} Complete landing page with hero, image showcase, why section, features, how-to steps, and footer
+ * @example
+ * <Home t={(key) => i18n.zh.home[key]} />
+ */
+function Home({ t }) {
   return (
-    <HomeContainer $dark={darkMode}>
-      {/* Hero Section */}
-      <HeroSection $dark={darkMode}>
-        <HeroTitle $dark={darkMode}>{t('home.heroTitle')}</HeroTitle>
-        <HeroSubtitle $dark={darkMode}>{t('home.heroSubtitle')}</HeroSubtitle>
+    <HomeContainer>
+      <HeroSection>
+        <HeroTitle>{t('home.heroTitle')}</HeroTitle>
+        <HeroSubtitle>{t('home.heroSubtitle')}</HeroSubtitle>
       </HeroSection>
 
-      {/* Image Section */}
-      <ImageSection $dark={darkMode}>
-        <ImageWrapper>
-          <HeroImage>
-            <img 
+      <ImageSection>
+        <SectionContainer>
+          <ImageWrapper>
+            <HeroImage 
               src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&h=600&fit=crop" 
               alt="香港早餐" 
             />
-            <ImageBadges $dark={darkMode}>
-              <ImageBadge $dark={darkMode}>🍳 {t('home.imgEgg')}</ImageBadge>
-              <ImageBadge $dark={darkMode}>🥛 {t('home.imgMilk')}</ImageBadge>
-              <ImageBadge $dark={darkMode}>🍞 {t('home.imgToast')}</ImageBadge>
-            </ImageBadges>
-          </HeroImage>
-        </ImageWrapper>
+            <ImageOverlay>
+              <Badge>🍳 {t('home.imgEgg')}</Badge>
+              <Badge>🥛 {t('home.imgMilk')}</Badge>
+              <Badge>🍞 {t('home.imgToast')}</Badge>
+            </ImageOverlay>
+          </ImageWrapper>
+        </SectionContainer>
       </ImageSection>
 
-      {/* Why Section */}
-      <Section $dark={darkMode}>
-        <SectionContent>
-          <SectionTitle $dark={darkMode}>{t('home.whyTitle')}</SectionTitle>
-          <SectionDesc $dark={darkMode}>{t('home.whyDesc')}</SectionDesc>
-        </SectionContent>
-      </Section>
+      <WhiteSection>
+        <SectionTitle>{t('home.whyTitle')}</SectionTitle>
+        <SectionDesc>{t('home.whyDesc')}</SectionDesc>
+      </WhiteSection>
 
-      {/* Features Section */}
-      <SectionSlate $dark={darkMode}>
-        <SectionContent>
-          <SectionTitle $dark={darkMode}>{t('home.featuresTitle')}</SectionTitle>
+      <SlateSection>
+        <SectionContainer>
+          <SectionTitle style={{ marginBottom: '4rem' }}>{t('home.featuresTitle')}</SectionTitle>
           <FeaturesGrid>
             <FeatureCard>
               <FeatureIcon>📊</FeatureIcon>
-              <FeatureTitle $dark={darkMode}>{t('home.feature1Title')}</FeatureTitle>
-              <FeatureDesc $dark={darkMode}>{t('home.feature1Desc')}</FeatureDesc>
+              <FeatureTitle>{t('home.feature1Title')}</FeatureTitle>
+              <FeatureDesc>{t('home.feature1Desc')}</FeatureDesc>
             </FeatureCard>
             <FeatureCard>
               <FeatureIcon>🍽️</FeatureIcon>
-              <FeatureTitle $dark={darkMode}>{t('home.feature2Title')}</FeatureTitle>
-              <FeatureDesc $dark={darkMode}>{t('home.feature2Desc')}</FeatureDesc>
+              <FeatureTitle>{t('home.feature2Title')}</FeatureTitle>
+              <FeatureDesc>{t('home.feature2Desc')}</FeatureDesc>
             </FeatureCard>
             <FeatureCard>
               <FeatureIcon>🛒</FeatureIcon>
-              <FeatureTitle $dark={darkMode}>{t('home.feature3Title')}</FeatureTitle>
-              <FeatureDesc $dark={darkMode}>{t('home.feature3Desc')}</FeatureDesc>
+              <FeatureTitle>{t('home.feature3Title')}</FeatureTitle>
+              <FeatureDesc>{t('home.feature3Desc')}</FeatureDesc>
             </FeatureCard>
           </FeaturesGrid>
-        </SectionContent>
-      </SectionSlate>
+        </SectionContainer>
+      </SlateSection>
 
-      {/* How to Use Section */}
-      <Section $dark={darkMode}>
-        <SectionContent>
-          <SectionTitle $dark={darkMode}>{t('home.howTitle')}</SectionTitle>
+      <WhiteSection>
+        <SectionContainer>
+          <SectionTitle style={{ marginBottom: '4rem' }}>{t('home.howTitle')}</SectionTitle>
           <StepsGrid>
             <StepCard>
               <StepNumber>1</StepNumber>
-              <FeatureTitle $dark={darkMode}>{t('home.step1Title')}</FeatureTitle>
-              <FeatureDesc $dark={darkMode}>{t('home.step1Desc')}</FeatureDesc>
+              <FeatureTitle>{t('home.step1Title')}</FeatureTitle>
+              <FeatureDesc>{t('home.step1Desc')}</FeatureDesc>
             </StepCard>
             <StepCard>
               <StepNumber>2</StepNumber>
-              <FeatureTitle $dark={darkMode}>{t('home.step2Title')}</FeatureTitle>
-              <FeatureDesc $dark={darkMode}>{t('home.step2Desc')}</FeatureDesc>
+              <FeatureTitle>{t('home.step2Title')}</FeatureTitle>
+              <FeatureDesc>{t('home.step2Desc')}</FeatureDesc>
             </StepCard>
             <StepCard>
               <StepNumber>3</StepNumber>
-              <FeatureTitle $dark={darkMode}>{t('home.step3Title')}</FeatureTitle>
-              <FeatureDesc $dark={darkMode}>{t('home.step3Desc')}</FeatureDesc>
+              <FeatureTitle>{t('home.step3Title')}</FeatureTitle>
+              <FeatureDesc>{t('home.step3Desc')}</FeatureDesc>
             </StepCard>
           </StepsGrid>
-        </SectionContent>
-      </Section>
+        </SectionContainer>
+      </WhiteSection>
 
-      {/* More Info Section */}
-      <SectionDark>
-        <SectionContent>
-          <SectionTitle>{t('home.moreTitle')}</SectionTitle>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', marginBottom: '3rem' }}>
-            <GitHubLink 
-              href="https://github.com/roxoctoclaw/calorie-web" 
-              target="_blank" 
-              rel="noopener noreferrer"
-            >
-              <svg fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-              </svg>
-              {t('home.github')}
-            </GitHubLink>
-          </div>
-          <FooterText>
-            <p>{t('home.sourcesLabel')}</p>
-            <p>{t('home.sourcesDesc')}</p>
-          </FooterText>
-        </SectionContent>
-      </SectionDark>
+      <DarkSection>
+        <SectionTitle style={{ color: 'white' }}>{t('home.moreTitle')}</SectionTitle>
+        <GithubButton 
+          href="https://github.com/roxoctoclaw/calorie-web" 
+          target="_blank" 
+          rel="noopener noreferrer"
+        >
+          <GithubIcon />
+          {t('home.github')}
+        </GithubButton>
+        <SourcesText>
+          <p>{t('home.sourcesLabel')}</p>
+          <p>{t('home.sourcesDesc')}</p>
+        </SourcesText>
+      </DarkSection>
     </HomeContainer>
   );
 }
